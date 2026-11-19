@@ -1,0 +1,25 @@
+# Data and model files (kept on Drive, not in the repo)
+data/
+cs464_data/
+*.pt
+*.pth
+*.safetensors
+*.joblib
+*.npy
+*.npz
+*.parquet
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
