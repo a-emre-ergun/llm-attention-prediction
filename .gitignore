@@ -26,5 +26,7 @@ venv/
 .idea/
 
 # Local only
-context/
 *.zip
+# Final model weights
+!models/**/*.pt
+!models/**/*.joblib

@@ -1,0 +1,8 @@
+layer,lr,d_head,n_heads,best val recall@32,best epoch,checkpoint,epochs
+14,0.003,32,4,0.79455078125,38,checkpoints/tune_L14_lr0.003_d32_e40.pt,40
+14,0.003,32,4,0.78162109375,19,checkpoints/tune_L14_lr0.003_d32.pt,20
+14,0.003,64,4,0.77771484375,20,checkpoints/tune_L14_lr0.003_d64.pt,20
+14,0.001,64,4,0.762236328125,20,checkpoints/tune_L14_lr0.001_d64.pt,20
+14,0.001,32,4,0.75560546875,20,checkpoints/tune_L14_lr0.001_d32.pt,20
+14,0.01,32,4,0.608251953125,1,checkpoints/tune_L14_lr0.01_d32.pt,20
+14,0.01,64,4,0.608251953125,1,checkpoints/tune_L14_lr0.01_d64.pt,20
