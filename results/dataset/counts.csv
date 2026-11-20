@@ -1,0 +1,5 @@
+split,books,windows_cut,excluded,skipped,usable_windows,usable_files
+train,101,100,1,1,99,99
+validation,50,50,0,0,50,50
+test,50,50,0,0,50,50
+passkey,50,50,1,1,49,44

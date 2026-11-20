@@ -1,0 +1,5 @@
+split,idx,status,title
+train,0042,excluded_nul_text,The Terms of Surrender by Louis Tracy
+train,-,skipped_too_short,Beethoven by Thomas Tapper
+passkey,-,skipped_too_short,Last Days of the Rebellion by Alanson M. Randol
+passkey,0049,excluded_duplicate_book,None so Deaf as Those Who Won't Hear by Herbert Pelham Curtis
