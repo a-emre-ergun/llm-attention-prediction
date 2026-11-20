@@ -1,5 +1,6 @@
 # Data and model files (kept on Drive, not in the repo)
 data/
+data_sample/
 cs464_data/
 *.pt
 *.pth
@@ -23,3 +24,7 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Local only
+context/
+*.zip
