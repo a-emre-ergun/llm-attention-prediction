@@ -33,7 +33,7 @@ selftest.py      checks on fake data
 
 ## Model files
 
-`models/classical/` holds the 18 selected models (scalers included in the logistic regression and SVM pipelines). Two of them, `L2_all_rf.joblib` (74 MB) and `L14_all_rf.joblib` (77 MB), are larger than GitHub's web upload limit and are kept on Google Drive instead; rebuild them with `python -m classical.tune` or copy them from Drive.
+`models/classical/` holds the 18 selected models (the logistic regression and SVM pipelines include their scalers). The two largest, `L2_all_rf.joblib` and `L14_all_rf.joblib`, are about 75 MB each.
 
 ## Using a model
 
