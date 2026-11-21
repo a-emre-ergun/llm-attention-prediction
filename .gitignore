@@ -10,6 +10,9 @@ cs464_data/
 *.npz
 *.parquet
 
+# Feature cache of the classical models (rebuilt by python -m classical.build_cache)
+cache/
+
 # Python
 __pycache__/
 *.pyc
