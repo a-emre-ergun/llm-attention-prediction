@@ -1,0 +1,2 @@
+model,feature_set,layer,recall_at_32
+logreg,all,2,0.590166015625

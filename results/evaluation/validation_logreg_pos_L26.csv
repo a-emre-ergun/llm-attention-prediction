@@ -1,0 +1,2 @@
+model,feature_set,layer,recall_at_32
+logreg,pos,26,0.384833984375

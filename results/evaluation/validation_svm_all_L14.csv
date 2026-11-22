@@ -1,0 +1,2 @@
+model,feature_set,layer,recall_at_32
+svm,all,14,0.62890625
