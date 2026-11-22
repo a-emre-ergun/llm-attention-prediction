@@ -1,0 +1,4 @@
+layer,model,recall_at_32
+2,nearest-k,0.50357421875
+14,nearest-k,0.585087890625
+26,nearest-k,0.35861328125
