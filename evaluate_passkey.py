@@ -20,7 +20,6 @@ with open(Path(DATA_DIR) / "passkey_report.json") as f:
 
 
 files = usable_files(DATA_DIR, "passkey")
-files = [p for p in files if Path(p).stem != "0049"]
 print(f"Usable passkey examples: {len(files)}")
 
 if not files:
@@ -106,11 +105,11 @@ for L in LAYERS:
                 "digit_recall": digit_recall,
                 "any_found_rate": any_rate,
                 "all_found_rate": all_rate,
-                "qwen_kept": report["kept"],
                 "qwen_total": report["total"],
-                "qwen_dropped": report["dropped"],
-                "qwen_kept_rate": (
-                    report["kept"] / report["total"]
+                "qwen_correct": report["correct"],
+                "qwen_kept": report["kept"],
+                "qwen_accuracy": (
+                    report["correct"] / report["total"]
                     if report["total"] else 0
                 ),
             }
@@ -126,7 +125,7 @@ for L in LAYERS:
 
 def save_csv(path, rows):
     with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -146,25 +145,27 @@ save_csv(
 print("\n=== PASSKEY DATASET REPORT ===")
 
 total_examples = 0
+total_correct = 0
 total_kept = 0
-total_dropped = 0
 
 for depth in PASSKEY_DEPTHS:
     r = qwen_report[f"{depth}%"]
 
     total_examples += r["total"]
+    total_correct += r["correct"]
     total_kept += r["kept"]
-    total_dropped += r["dropped"]
 
     print(
         f"Depth {depth}%: "
-        f"{r['kept']}/{r['total']} kept, "
-        f"{r['dropped']} dropped"
+        f"{r['correct']}/{r['total']} correct, "
+        f"{r['kept']} kept, "
+        f"{r['total'] - r['kept']} dropped"
     )
 
 print(f"\nTotal examples: {total_examples}")
+print(f"Total correct: {total_correct}")
 print(f"Total kept: {total_kept}")
-print(f"Total dropped: {total_dropped}")
+print(f"Total dropped: {total_examples - total_kept}")
 
 print("\nResults saved:")
 print(OUTPUT_DIR / "passkey_details.csv")
