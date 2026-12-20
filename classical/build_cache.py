@@ -77,14 +77,14 @@ def build_validation(data_dir, cache_dir, device, check):
 
 def build_train(data_dir, cache_dir, device, queries_per_window, neg_per_pos):
     files = usable_files(data_dir, "train")
-    gen = torch.Generator(device=device).manual_seed(SEED)
+    gen = torch.Generator(device="cpu").manual_seed(SEED)
     n_neg = neg_per_pos * K
     parts = {L: {"X": [], "y": [], "window": [], "query": []} for L in LAYERS}
     t0 = time.time()
 
     for w, path in enumerate(files):
         d = load_window(path)
-        q = torch.randperm(WINDOW - MIN_QUERY_POS, generator=gen, device=device)[:queries_per_window] + MIN_QUERY_POS
+        q = (torch.randperm(WINDOW - MIN_QUERY_POS, generator=gen)[:queries_per_window] + MIN_QUERY_POS).to(device)
         Q = q.shape[0]
         mask = causal_mask(q, WINDOW)
         ar = torch.arange(Q, device=device)[:, None]
@@ -93,13 +93,13 @@ def build_train(data_dir, cache_dir, device, queries_per_window, neg_per_pos):
             rows = d["A"][L][q.cpu()].to(device).float()
             pos = rows.masked_fill(~mask, -1.0).topk(K, dim=1).indices          # Qwen's top-32 (label 1)
             is_pos = torch.zeros_like(mask).scatter_(1, pos, True)
-            r = torch.rand(mask.shape, generator=gen, device=device)
+            r = torch.rand(mask.shape, generator=gen).to(device)
             r = r.masked_fill(~mask | is_pos, -1.0)                              # only valid non-positive keys
             vals, neg = r.topk(n_neg, dim=1)
             ok = vals >= 0                                                       # early queries have < 160 candidates
 
-            F = pair_features(H, q)                                              # (Q, T, 5)
-            Xp = F[ar, pos].reshape(-1, 5)
+            F = pair_features(H, q)
+            Xp = F[ar, pos].reshape(-1, F.shape[-1])
             Xn = F[ar, neg][ok]
             qp = q[:, None].expand(Q, K).reshape(-1)
             qn = q[:, None].expand(Q, n_neg)[ok]

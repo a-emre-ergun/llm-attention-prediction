@@ -1,0 +1,19 @@
+layer,feature_set,model,search_tag,params,val_recall,fit_seconds,peak_rss_mb,saved_path,saved_mb
+2,all,logreg,feature_comparison,"{""C"": 0.001, ""class_weight"": ""balanced""}",0.589892566204071,0.65,2090.6,models/classical/final_L2_all_logreg.joblib,0.0
+2,all,rf,wider_rf,"{""max_depth"": 24, ""max_features"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.6206347942352295,46.54,3432.2,models/classical/final_L2_all_rf.joblib,45.18
+2,all,svm,feature_comparison,"{""C"": 0.001, ""class_weight"": ""balanced""}",0.5902050733566284,0.35,2090.6,models/classical/final_L2_all_svm.joblib,0.0
+2,all_lognorm,logreg,feature_comparison,"{""C"": 0.1, ""class_weight"": ""balanced""}",0.5901952981948853,0.69,3432.2,models/classical/final_L2_all_lognorm_logreg.joblib,0.0
+2,all_lognorm,rf,feature_comparison,"{""max_depth"": 16, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.6199902296066284,31.2,3432.2,models/classical/final_L2_all_lognorm_rf.joblib,38.66
+2,all_lognorm,svm,feature_comparison,"{""C"": 0.01, ""class_weight"": ""balanced""}",0.5905078053474426,0.4,3432.2,models/classical/final_L2_all_lognorm_svm.joblib,0.0
+14,all,logreg,feature_comparison,"{""C"": 0.01, ""class_weight"": null}",0.628955066204071,0.28,3432.2,models/classical/final_L14_all_logreg.joblib,0.0
+14,all,rf,wider_rf,"{""max_depth"": 24, ""max_features"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.6358398199081421,46.5,3432.2,models/classical/final_L14_all_rf.joblib,46.83
+14,all,svm,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.6289160251617432,0.61,3432.2,models/classical/final_L14_all_svm.joblib,0.0
+14,all_lognorm,logreg,feature_comparison,"{""C"": 10, ""class_weight"": null}",0.6291601657867432,0.5,3432.2,models/classical/final_L14_all_lognorm_logreg.joblib,0.0
+14,all_lognorm,rf,feature_comparison,"{""max_depth"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.6350390911102295,32.11,3432.2,models/classical/final_L14_all_lognorm_rf.joblib,50.49
+14,all_lognorm,svm,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.6289160251617432,0.63,3432.2,models/classical/final_L14_all_lognorm_svm.joblib,0.0
+26,all,logreg,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.3956835865974426,0.62,3432.2,models/classical/final_L26_all_logreg.joblib,0.0
+26,all,rf,wider_rf,"{""max_depth"": 24, ""max_features"": ""sqrt"", ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.4026660025119781,40.36,3432.2,models/classical/final_L26_all_rf.joblib,62.44
+26,all,svm,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.3911230564117431,0.55,3432.2,models/classical/final_L26_all_svm.joblib,0.0
+26,all_lognorm,logreg,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.3897656202316284,0.67,3432.2,models/classical/final_L26_all_lognorm_logreg.joblib,0.0
+26,all_lognorm,rf,feature_comparison,"{""max_depth"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.4025292992591858,29.56,3432.2,models/classical/final_L26_all_lognorm_rf.joblib,68.41
+26,all_lognorm,svm,feature_comparison,"{""C"": 0.001, ""class_weight"": null}",0.3887597620487213,0.62,3432.2,models/classical/final_L26_all_lognorm_svm.joblib,0.0

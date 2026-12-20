@@ -1,0 +1,1 @@
+{"params": "{\"max_depth\": 24, \"max_features\": null, \"min_samples_leaf\": 20, \"n_estimators\": 300}", "val_recall": 0.6358398199081421, "size_mb": 46.83}

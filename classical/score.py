@@ -43,11 +43,13 @@ class ClassicalScorer:
         return f"ClassicalScorer({self.model_name}, layer={self.layer}, features={self.feature_set})"
 
 
-def load_scorer(model_name, layer, feature_set="all", model_dir=MODEL_DIR):
-    return ClassicalScorer(os.path.join(model_dir, f"L{layer}_{feature_set}_{model_name}.joblib"))
+def load_scorer(model_name=None, layer=None, feature_set="all", model_dir=MODEL_DIR, path=None, prefix=""):
+    if path is None:
+        path = os.path.join(model_dir, f"{prefix}L{layer}_{feature_set}_{model_name}.joblib")
+    return ClassicalScorer(path)
 
 
-def load_all_scorers(model_dir=MODEL_DIR):
-    """All 18 selected models, keyed by (model, layer, feature_set)."""
+def load_all_scorers(model_dir=MODEL_DIR, feature_sets=("pos", "all")):
+    """All 18 baseline selected models, keyed by (model, layer, feature_set)."""
     return {(name, L, fs): load_scorer(name, L, fs, model_dir)
-            for name in GRIDS for L in LAYERS for fs in FEATURE_SETS}
+            for name in GRIDS for L in LAYERS for fs in feature_sets}

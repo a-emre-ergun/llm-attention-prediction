@@ -5,8 +5,9 @@
     2 is_first      1 if key == 0 else 0
     3 cos_sim       cosine similarity of H[query] and H[key]
     4 key_norm      L2 norm of H[key]
+    5 log_key_norm  log(max(L2 norm of H[key], 1e-6))
 
-0-2 are positional, 3-4 come from the hidden states of the layer being studied.
+0-2 are positional, 3-5 come from the hidden states of the layer being studied.
 The same code builds the training tables, the validation features and the features inside score().
 """
 
@@ -15,15 +16,19 @@ import torch
 from shared.config import WINDOW
 from shared.metrics import causal_mask
 
-FEATURE_NAMES = ["log_distance", "rel_key_pos", "is_first", "cos_sim", "key_norm"]
-FEATURE_SETS = {"pos": [0, 1, 2], "all": [0, 1, 2, 3, 4]}
+FEATURE_NAMES = ["log_distance", "rel_key_pos", "is_first", "cos_sim", "key_norm", "log_key_norm"]
+FEATURE_SETS = {
+    "pos": [0, 1, 2],
+    "all": [0, 1, 2, 3, 4],
+    "all_lognorm": [0, 1, 2, 3, 5],
+}
 
 
 def pair_features(H, queries):
     """Features of every (query, key) pair of one window.
 
     H: (T, d) hidden states, queries: (Q,) long tensor on the same device.
-    Returns a (Q, T, 5) float32 tensor on H's device. Future keys (key > query) are included;
+    Returns a (Q, T, 6) float32 tensor on H's device. Future keys (key > query) are included;
     drop them with causal_mask(queries, T).
     """
     H = H.float()
@@ -36,19 +41,20 @@ def pair_features(H, queries):
     keys = torch.arange(T, device=H.device)
     distance = (queries[:, None] - keys[None, :]).float()   # (Q, T)
 
-    F = torch.empty(Q, T, 5, device=H.device)
+    F = torch.empty(Q, T, 6, device=H.device)
     F[..., 0] = torch.log(distance.clamp(min=0) + 1)
     F[..., 1] = (keys.float() / WINDOW)[None, :]
     F[..., 2] = (keys == 0).float()[None, :]
     F[..., 3] = cos
     F[..., 4] = norms[None, :]
+    F[..., 5] = torch.log(norms.clamp(min=1e-6))[None, :]
     return F
 
 
 def valid_pair_features(H, queries):
     """Features of every valid pair (key <= query), flattened row by row.
 
-    Returns (X, mask): X is (n_valid, 5), mask is the (Q, T) boolean causal mask.
+    Returns (X, mask): X is (n_valid, 6), mask is the (Q, T) boolean causal mask.
     X[i] belongs to the i-th True entry of mask in row-major order, so scores computed on X
     can be put back into a (Q, T) matrix with scores_to_matrix().
     """
