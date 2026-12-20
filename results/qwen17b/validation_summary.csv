@@ -1,0 +1,13 @@
+layer,method,feature_set,source,val_recall_0_6b,val_recall_1_7b,model_path,params,delta_1_7b_minus_0_6b
+2,nearest_k,-,baseline,0.50357421875,0.50095703125,,-,-0.002617187499999951
+14,nearest_k,-,baseline,0.585087890625,0.578525390625,,-,-0.006562500000000027
+26,nearest_k,-,baseline,0.35861328125,0.365625,,-,0.007011718749999951
+2,rf_best,all,0.6B_classical_final:wider_rf,0.6206347942352295,0.633593738079071,models/qwen17b/final_L2_all_rf.joblib,"{""max_depth"": 24, ""max_features"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.012958943843841553
+14,rf_best,all,0.6B_classical_final:wider_rf,0.6358398199081421,0.6285449266433716,models/qwen17b/final_L14_all_rf.joblib,"{""max_depth"": 24, ""max_features"": null, ""min_samples_leaf"": 20, ""n_estimators"": 300}",-0.007294893264770508
+26,rf_best,all,0.6B_classical_final:wider_rf,0.4026660025119781,0.41260743141174316,models/qwen17b/final_L26_all_rf.joblib,"{""max_depth"": 24, ""max_features"": ""sqrt"", ""min_samples_leaf"": 20, ""n_estimators"": 300}",0.00994142889976507
+2,neural_kl,hidden_states,0.6B_kl_optuna,0.76650390625,0.76125,models/qwen17b/indexer_kl_L2.pt,"{""d_head"": 64, ""epochs"": 40, ""lr"": 0.0015872075585336, ""n_heads"": 2, ""weight_decay"": 0.000159184387481}",-0.0052539062499999956
+2,neural_bce,hidden_states,v2_neg_sampling,0.77783203125,0.779638671875,models/qwen17b/indexer_bce_L2.pt,"{""epochs"": 40, ""lr"": 0.003, ""variant"": ""v2_neg_sampling""}",0.0018066406250000222
+14,neural_kl,hidden_states,0.6B_kl_original,0.79455078125,0.7900390625,models/qwen17b/indexer_kl_L14.pt,"{""d_head"": 32, ""epochs"": 40, ""lr"": 0.003, ""n_heads"": 4, ""weight_decay"": 0.01}",-0.0045117187500000044
+14,neural_bce,hidden_states,v2_neg_sampling,0.80439453125,0.780771484375,models/qwen17b/indexer_bce_L14.pt,"{""epochs"": 40, ""lr"": 0.001, ""variant"": ""v2_neg_sampling""}",-0.023623046875000053
+26,neural_kl,hidden_states,0.6B_kl_optuna,0.76080078125,0.7085546875,models/qwen17b/indexer_kl_L26.pt,"{""d_head"": 32, ""epochs"": 40, ""lr"": 0.0029559284020741, ""n_heads"": 4, ""weight_decay"": 0.0015257885873792}",-0.05224609375
+26,neural_bce,hidden_states,v2_neg_sampling,0.79033203125,0.752509765625,models/qwen17b/indexer_bce_L26.pt,"{""epochs"": 40, ""lr"": 0.001, ""variant"": ""v2_neg_sampling""}",-0.03782226562499991
