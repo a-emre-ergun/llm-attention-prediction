@@ -1,0 +1,4 @@
+layer,baseline_kl_val_recall,optuna_best_val_recall,optuna_ckpt_val_recall,delta,best_trial,best_epoch,lr,n_heads,d_head,weight_decay,n_trials_total,n_trials_complete,n_trials_pruned,optuna_checkpoint
+2,0.75560546875,0.76650390625,0.76650390625,0.010898437499999969,15,38,0.0015872075585336,2,64,0.000159184387481,30,9,21,models/neural_indexer/indexer_kl_optuna_L2.pt
+14,0.79455078125,0.79419921875,0.79419921875,-0.0003515625000000133,10,33,0.0051499016346515,2,64,0.0006106982169686,30,13,17,models/neural_indexer/indexer_kl_optuna_L14.pt
+26,0.734912109375,0.76080078125,0.76080078125,0.02588867187499999,11,38,0.0029559284020741,4,32,0.0015257885873792,30,11,19,models/neural_indexer/indexer_kl_optuna_L26.pt

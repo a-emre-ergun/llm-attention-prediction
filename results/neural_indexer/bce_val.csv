@@ -1,0 +1,4 @@
+layer,variant,pos_weight_spec,pos_weight_value,lr,epochs,best_epoch,val_recall,val_bce,collapsed,status,checkpoint,log_csv,seconds
+2,v2_neg_sampling,none,,0.003,40,40,0.77783203125,0.05588844820857048,False,selected,models/neural_indexer/indexer_bce_L2.pt,results/neural_indexer/bce_logs/bce_L2_final_lr0.003.csv,128.3
+14,v2_neg_sampling,none,,0.003,40,40,0.80439453125,0.049880074113607405,False,selected,models/neural_indexer/indexer_bce_L14.pt,results/neural_indexer/bce_logs/bce_L14_final_lr0.003.csv,133.6
+26,v2_neg_sampling,none,,0.003,40,39,0.79033203125,0.051996555104851724,False,selected,models/neural_indexer/indexer_bce_L26.pt,results/neural_indexer/bce_logs/bce_L26_final_lr0.003.csv,134.5

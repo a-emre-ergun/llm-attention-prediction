@@ -2,3 +2,11 @@ torch
 transformers>=4.56
 huggingface_hub
 pyarrow
+numpy
+scipy
+pandas
+matplotlib
+joblib
+scikit-learn==1.6.1
+optuna
+psutil

@@ -1,5 +1,6 @@
 # Data and model files (kept on Drive, not in the repo)
 data/
+data_1_7b/
 data_sample/
 cs464_data/
 *.pt

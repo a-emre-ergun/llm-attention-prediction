@@ -1,0 +1,9 @@
+layer,variant,pos_weight_spec,pos_weight_value,neg_per_pos,lr,epochs,best_epoch,best_val_recall,best_val_bce,collapsed,seconds,log_csv
+14,v1_pos_weight,1,1.0,,0.001,20,20,0.75111328125,0.04359613656997681,False,59.5,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pw1_lr0.001.csv
+14,v1_pos_weight,1,1.0,,0.003,20,19,0.775732421875,0.03897452615201473,False,61.9,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pw1_lr0.003.csv
+14,v1_pos_weight,5,5.0,,0.001,20,20,0.756259765625,0.06222321964800358,False,58.8,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pw5_lr0.001.csv
+14,v1_pos_weight,5,5.0,,0.003,20,19,0.784091796875,0.05419750146567821,False,63.5,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pw5_lr0.003.csv
+14,v1_pos_weight,auto,32.05631695371686,,0.001,20,20,0.74923828125,0.14365018919110298,False,58.3,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pwauto_lr0.001.csv
+14,v1_pos_weight,auto,32.05631695371686,,0.003,20,20,0.780029296875,0.10784796491265297,False,70.9,results/neural_indexer/bce_logs/bce_tune_L14_v1_pos_weight_pwauto_lr0.003.csv
+14,v2_neg_sampling,none,,5,0.001,20,20,0.756865234375,0.060065114200115205,False,58.7,results/neural_indexer/bce_logs/bce_tune_L14_v2_neg_sampling_pwnone_lr0.001.csv
+14,v2_neg_sampling,none,,5,0.003,20,20,0.789091796875,0.05683585114777088,False,55.8,results/neural_indexer/bce_logs/bce_tune_L14_v2_neg_sampling_pwnone_lr0.003.csv
