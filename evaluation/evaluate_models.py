@@ -4,6 +4,7 @@ from pathlib import Path
 
 import torch
 
+from evaluation.freeze import require_freeze_confirmed
 from shared.config import LAYERS, K
 from shared.data import load_window, load_queries, usable_files
 from shared.metrics import recall_at_k, nearest_k_scores
@@ -19,6 +20,8 @@ class NearestKModel:
 
 
 def evaluate_model(model, split):
+    if split in ("test", "passkey"):
+        require_freeze_confirmed()
     files = usable_files(DATA_DIR, split)
     queries_dict = load_queries(DATA_DIR, split)
 
@@ -93,5 +96,6 @@ if __name__ == "__main__":
     print("\nValidation check passed!")
 
     
+    require_freeze_confirmed()
     test = evaluate_model(model, "test")
     save_results(test, "test", "nearest_k")
