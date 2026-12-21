@@ -1,0 +1,6 @@
+Model,Layer 2,Layer 14,Layer 26
+Qwen Attention,0.000,0.573,0.614
+Nearest-k,0.000,0.000,0.000
+Random Forest,0.000,0.000,0.000
+KL Indexer,0.000,0.541,0.223
+BCE Indexer,0.000,0.473,0.255

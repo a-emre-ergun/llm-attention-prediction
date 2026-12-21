@@ -1,0 +1,11 @@
+Model,Layer 2,Layer 14,Layer 26
+Qwen Attention,0.000,0.545,0.868
+Nearest-k,0.000,0.000,0.000
+LogReg (pos),0.000,0.000,0.000
+Linear SVM (pos),0.000,0.000,0.000
+Random Forest (pos),0.000,0.000,0.000
+LogReg (all),0.000,0.000,0.000
+Linear SVM (all),0.000,0.000,0.000
+Random Forest (all),0.000,0.000,0.000
+KL Indexer,0.000,0.268,0.500
+BCE Indexer,0.000,0.614,0.409
