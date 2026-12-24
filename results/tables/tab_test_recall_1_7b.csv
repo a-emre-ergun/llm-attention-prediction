@@ -1,5 +1,5 @@
 Model,Features,Layer 2,Layer 14,Layer 26
 Nearest-k,--,0.503 +/- 0.021,0.582 +/- 0.028,0.366 +/- 0.038
-Random Forest,all,0.640 +/- 0.025,0.632 +/- 0.024,0.414 +/- 0.037
+Random Forest (all),all,0.640 +/- 0.025,0.632 +/- 0.024,0.414 +/- 0.037
 KL Indexer,hidden states,0.763 +/- 0.012,0.790 +/- 0.020,0.712 +/- 0.022
 BCE Indexer,hidden states,0.783 +/- 0.013,0.781 +/- 0.020,0.755 +/- 0.021

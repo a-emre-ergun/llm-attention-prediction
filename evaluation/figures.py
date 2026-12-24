@@ -45,7 +45,7 @@ METHOD_LABELS = {
     "logreg_all": "LogReg (all)",
     "svm_all": "Linear SVM (all)",
     "rf_all": "Random Forest (all)",
-    "rf_best": "Random Forest",
+    "rf_best": "Random Forest (all)",
     "logreg_best": "LogReg",
     "svm_best": "Linear SVM",
     "neural_kl": "KL Indexer",
@@ -171,8 +171,33 @@ def generate_test_recall_tables_and_figure(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, f
             table_rows.append(row)
         tdf = pd.DataFrame(table_rows)
         tdf.to_csv(tab_dir / f"tab_test_recall_{tag}.csv", index=False)
-        tex_body = tdf.to_latex(index=False, escape=True, column_format="llccc")
-        tex_body = tex_body.replace("+/-", r"$\pm$")
+
+        best_by_layer = {}
+        for L in LAYERS:
+            sL = sub[sub["layer"] == L]
+            if not sL.empty:
+                best_by_layer[L] = float(sL["mean_recall_at_32"].max())
+        tex_rows = []
+        for m in order:
+            ms = sub[sub["method"] == m]
+            if ms.empty:
+                continue
+            fs_raw = "/".join(dict.fromkeys(ms["feature_set"].astype(str).tolist()))
+            fs = FEATURE_SET_LABELS.get(fs_raw, fs_raw.replace("_", " "))
+            row = {"Model": METHOD_LABELS.get(m, m), "Features": fs}
+            for L in LAYERS:
+                ml = ms[ms["layer"] == L]
+                if not ml.empty:
+                    mean_v = float(ml["mean_recall_at_32"].iloc[0])
+                    std_v = float(ml["std_across_windows"].iloc[0])
+                    cell = f"{mean_v:.3f} $\\pm$ {std_v:.3f}"
+                    if L in best_by_layer and abs(mean_v - best_by_layer[L]) < 1e-9:
+                        cell = f"\\textbf{{{mean_v:.3f} $\\pm$ {std_v:.3f}}}"
+                    row[f"Layer {L}"] = cell
+                else:
+                    row[f"Layer {L}"] = "--"
+            tex_rows.append(row)
+        tex_body = pd.DataFrame(tex_rows).to_latex(index=False, escape=False, column_format="llccc")
         (tab_dir / f"tab_test_recall_{tag}.tex").write_text(tex_body, encoding="utf-8")
 
     # Figure: 0.6B test recall@32 across methods with std error bars (report + slide versions)
@@ -426,7 +451,7 @@ def generate_distance_error_analysis(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, fig_dir
     slide_dir.mkdir(parents=True, exist_ok=True)
     focus_methods = ["nearest_k", "rf_all", "neural_kl", "neural_bce"]
 
-    # Summary table on Layer 26: First token (key==0) + non-first ranges (0-62, 63-510, 511-2047)
+    # Summary table on Layer 26: First token (key==0) + non-first ranges (0-62, 63-510, 511-2046)
     def _range_group(row):
         if row["bin_type"] == "first_token":
             return "First token"
@@ -435,14 +460,14 @@ def generate_distance_error_analysis(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, fig_dir
             return "0-62"
         if b <= 8:
             return "63-510"
-        return "511-2047"
+        return "511-2046"
 
     s26 = sub[(sub["layer"] == 26) & (sub["method"].isin(focus_methods))].copy()
     s26 = s26[(s26["found_count"] + s26["missed_count"]) > 0].copy()
     s26["range"] = s26.apply(_range_group, axis=1)
     agg = s26.groupby(["method", "range"], sort=False)[["found_count", "missed_count"]].sum().reset_index()
     agg["miss_rate"] = agg["missed_count"] / (agg["found_count"] + agg["missed_count"]).clip(lower=1)
-    col_order = ["First token", "0-62", "63-510", "511-2047"]
+    col_order = ["First token", "0-62", "63-510", "511-2046"]
     piv = agg.pivot(index="method", columns="range", values="miss_rate").reindex(focus_methods)
     piv = piv[[c for c in col_order if c in piv.columns]].reset_index()
     piv.rename(columns={"method": "Model"}, inplace=True)
@@ -451,13 +476,16 @@ def generate_distance_error_analysis(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, fig_dir
         if col in piv.columns:
             piv[col] = piv[col].map(lambda v: "--" if pd.isna(v) else f"{v:.3f}")
     piv.to_csv(tab_dir / "tab_distance_miss_rate_L26.csv", index=False)
-    _save_latex_table(piv, tab_dir / "tab_distance_miss_rate_L26.tex", col_format="lcccc")
+    tex_piv = piv.rename(columns={"0-62": "0--62", "63-510": "63--510", "511-2046": "511--2046"})
+    tex_body = tex_piv.to_latex(index=False, escape=False, column_format="lcccc")
+    (tab_dir / "tab_distance_miss_rate_L26.tex").write_text(tex_body, encoding="utf-8")
 
     # Report figure: all 3 layers, drop empty buckets (e.g. bucket 11 has 0 non-first keys)
+    token0_offsets = [-0.24, -0.08, 0.08, 0.24]
     fig, axes = plt.subplots(1, 3, figsize=(6.6, 3.0), sharey=True)
     for ax, L in zip(axes, LAYERS):
         sL = sub[(sub["layer"] == L) & (sub["method"].isin(focus_methods))]
-        for m in focus_methods:
+        for idx, m in enumerate(focus_methods):
             sm_dist = sL[(sL["method"] == m) & (sL["bin_type"] == "distance_non_first")]
             sm_dist = sm_dist[(sm_dist["found_count"] + sm_dist["missed_count"]) > 0].sort_values("bucket")
             sm_first = sL[(sL["method"] == m) & (sL["bin_type"] == "first_token")]
@@ -468,14 +496,14 @@ def generate_distance_error_analysis(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, fig_dir
             )
             if not sm_first.empty and (int(sm_first["found_count"].iloc[0]) + int(sm_first["missed_count"].iloc[0])) > 0:
                 ax.plot(
-                    [11.8], [float(sm_first["miss_rate"].iloc[0])],
-                    marker="s", markersize=4.8, color=line.get_color(), linestyle="none",
+                    [11.8 + token0_offsets[idx]], [float(sm_first["miss_rate"].iloc[0])],
+                    marker="s", markersize=4.5, color=line.get_color(), linestyle="none",
                 )
         ax.axvline(10.8, color="gray", linestyle=":", linewidth=0.9)
         ax.set_title(f"Layer {L}")
         ax.set_xticks([0, 3, 6, 9, 11.8])
         ax.set_xticklabels(["0", "3", "6", "9", "Token 0"])
-        ax.set_xlim(-0.5, 12.8)
+        ax.set_xlim(-0.5, 12.9)
         ax.set_ylim(-0.04, 1.06)
         ax.grid(alpha=0.25)
     axes[0].set_ylabel("Miss rate on Qwen top-32")
@@ -615,7 +643,12 @@ def generate_passkey_tables_and_figure(eval_dir=EVAL_DIR, tab_dir=TAB_DIR, fig_d
                     for m in cands:
                         sm = sub[sub["method"] == m].sort_values("depth")
                         if not sm.empty:
-                            ax.plot(sm["depth"], sm["digit_recall"], marker="o", markersize=ms, linewidth=lw, label=disp)
+                            ls = "--" if m == "nearest_k" else "-"
+                            zo = 5 if m == "nearest_k" else 3
+                            ax.plot(
+                                sm["depth"], sm["digit_recall"],
+                                marker="o", markersize=ms, linewidth=lw, linestyle=ls, zorder=zo, label=disp,
+                            )
                             break
                 ax.set_title(f"{teacher} (Layer 26)")
                 ax.set_xticks([10, 30, 50, 70, 90])
@@ -671,12 +704,12 @@ def generate_training_curves_figure(fig_dir=FIG_DIR, slide_dir=SLIDE_FIG_DIR):
             fig, axes = plt.subplots(1, 3, figsize=figsize, sharey=True)
             for ax, L in zip(axes, LAYERS):
                 kL = kl_df[kl_df["layer"] == L].sort_values("epoch")
-                ax.plot(kL["epoch"], kL["val_recall"], linewidth=lw, label="KL indexer (default)")
+                ax.plot(kL["epoch"], kL["val_recall"], linewidth=lw, label="KL Indexer (default)")
                 if L in bce_sel.index:
                     bpath = Path(str(bce_sel.loc[L, "log_csv"]))
                     if bpath.exists():
                         bL = pd.read_csv(bpath).sort_values("epoch")
-                        ax.plot(bL["epoch"], bL["val_recall"], linestyle="--", linewidth=lw, label="BCE indexer")
+                        ax.plot(bL["epoch"], bL["val_recall"], linestyle="--", linewidth=lw, label="BCE Indexer")
                 ax.set_title(f"Layer {L}")
                 ax.set_xlabel("Epoch")
                 ax.set_ylim(0.25, 0.85)
@@ -764,10 +797,10 @@ def generate_rf_importances_table_and_figure(
             ax.set_xticks(x)
             ax.set_xticklabels(plain_feats, rotation=18, ha="right")
             ax.set_ylabel("Impurity-based importance (Gini)")
-            ax.set_title("Random Forest Feature Importances (Qwen3-0.6B)", pad=22 * font_scale)
+            ax.set_title("Random Forest Feature Importances (Qwen3-0.6B)", pad=26 * font_scale)
             ax.set_ylim(0, 0.82)
             ax.grid(axis="y", alpha=0.25)
-            ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.11), ncol=3)
+            ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3)
             fig.tight_layout()
             for p, kw in out_paths:
                 fig.savefig(p, **kw)
@@ -812,11 +845,17 @@ def generate_auxiliary_tables(tab_dir=TAB_DIR):
             }
         )
         out.to_csv(tab_dir / "tab_pipeline_check.csv", index=False)
-        _save_latex_table(out, tab_dir / "tab_pipeline_check.tex", col_format="ccccc")
+        tex_out = out.rename(columns={"Max |dH|": r"$\max |\Delta H|$", "Max |dA|": r"$\max |\Delta A|$"})
+        tex_body = tex_out.to_latex(index=False, escape=False, column_format="ccccc")
+        (tab_dir / "tab_pipeline_check.tex").write_text(tex_body, encoding="utf-8")
 
     v17 = Path("results/qwen17b/validation_summary.csv")
     if v17.exists():
         df = pd.read_csv(v17)
+        method_rank = {"nearest_k": 0, "rf_best": 1, "rf_all": 1, "neural_kl": 2, "neural_bce": 3}
+        df = df.copy()
+        df["_mrank"] = df["method"].map(lambda m: method_rank.get(m, 99))
+        df = df.sort_values(["layer", "_mrank"]).reset_index(drop=True)
         out = pd.DataFrame(
             {
                 "Layer": df["layer"],
@@ -827,7 +866,12 @@ def generate_auxiliary_tables(tab_dir=TAB_DIR):
             }
         )
         out.to_csv(tab_dir / "tab_validation_0_6b_vs_1_7b.csv", index=False)
-        _save_latex_table(out, tab_dir / "tab_validation_0_6b_vs_1_7b.tex", col_format="clccc")
+        tex_out = out.copy()
+        tex_out["Delta"] = df["delta_1_7b_minus_0_6b"].map(
+            lambda v: f"${v:+.3f}$"
+        )
+        tex_body = tex_out.to_latex(index=False, escape=False, column_format="clccc")
+        (tab_dir / "tab_validation_0_6b_vs_1_7b.tex").write_text(tex_body, encoding="utf-8")
 
 
 def generate_paired_comparison_table(
@@ -905,15 +949,16 @@ def generate_paired_comparison_table(
             "Wins (ties)": [
                 f"{w}/{n} ({t})" for w, n, t in zip(df["n_first_better"], df["n_windows"], df["n_ties"])
             ],
-            "Mean Diff (95% CI)": [
-                f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]"
+            "Mean Diff (95\\% CI)": [
+                f"${m:+.4f}$ [${lo:+.4f}$, ${hi:+.4f}$]"
                 for m, lo, hi in zip(df["mean_diff"], df["ci95_low"], df["ci95_high"])
             ],
-            "Paired t p": ["< 0.001" if p < 0.001 else f"{p:.4f}" for p in df["t_p_value"]],
-            "Wilcoxon p": ["< 0.001" if p < 0.001 else f"{p:.4f}" for p in df["wilcoxon_p_value"]],
+            "Paired $t$ $p$": ["$< 0.001$" if p < 0.001 else f"{p:.4f}" for p in df["t_p_value"]],
+            "Wilcoxon $p$": ["$< 0.001$" if p < 0.001 else f"{p:.4f}" for p in df["wilcoxon_p_value"]],
         }
     )
-    _save_latex_table(tex_df, tab_dir / "tab_paired_tests.tex", col_format="lclcccc")
+    tex_body = tex_df.to_latex(index=False, escape=False, column_format="lclcccc")
+    (tab_dir / "tab_paired_tests.tex").write_text(tex_body, encoding="utf-8")
     return df
 
 

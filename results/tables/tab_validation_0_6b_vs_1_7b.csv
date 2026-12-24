@@ -1,13 +1,13 @@
 Layer,Method,0.6B Val,1.7B Val,Delta
 2,Nearest-k,0.504,0.501,-0.003
-14,Nearest-k,0.585,0.579,-0.007
-26,Nearest-k,0.359,0.366,+0.007
-2,Random Forest,0.621,0.634,+0.013
-14,Random Forest,0.636,0.629,-0.007
-26,Random Forest,0.403,0.413,+0.010
+2,Random Forest (all),0.621,0.634,+0.013
 2,KL Indexer,0.767,0.761,-0.005
 2,BCE Indexer,0.778,0.780,+0.002
+14,Nearest-k,0.585,0.579,-0.007
+14,Random Forest (all),0.636,0.629,-0.007
 14,KL Indexer,0.795,0.790,-0.005
 14,BCE Indexer,0.804,0.781,-0.024
+26,Nearest-k,0.359,0.366,+0.007
+26,Random Forest (all),0.403,0.413,+0.010
 26,KL Indexer,0.761,0.709,-0.052
 26,BCE Indexer,0.790,0.753,-0.038
